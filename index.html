@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="theme-color" content="#d95d39">
+  <meta name="description" content="Aida — Quickly record dim sum, food, and supermarket finds with photos, ratings, and Cantonese/English voice notes.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Aida">
+  <title>Aida — Food &amp; Product Memory</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="./icons/icon.svg" alt="" class="brand-icon" width="32" height="32">
+          <div class="brand-text">
+            <span class="brand-name">Aida</span>
+            <span class="brand-sub" id="recordCountLabel">0 items</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Cantonese / English Quick Language Toggle -->
+          <div class="lang-toggle" role="group" aria-label="Voice language">
+            <button type="button" class="lang-btn" data-lang="zh-HK" aria-pressed="false" title="Cantonese (zh-HK)">粵</button>
+            <button type="button" class="lang-btn" data-lang="en-US" aria-pressed="true" title="English (en-US)">EN</button>
+          </div>
+
+          <!-- TTS Mute / Unmute Toggle -->
+          <button type="button" id="ttsToggleBtn" class="icon-btn" aria-label="Mute voice output" aria-pressed="false" title="Voice output on">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- Settings / Backup Button -->
+          <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Settings and Backup" title="Settings &amp; Backup">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ask Aida Search & Voice Bar -->
+      <div class="ask-bar-wrap">
+        <form id="askForm" class="ask-bar" role="search" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="ask-input"
+            placeholder="Ask Aida: “Is Har Gow good?” or search…"
+            aria-label="Ask Aida or search records"
+            enterkeyhint="search"
+          >
+          <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <button type="button" id="askMicBtn" class="ask-mic-btn" aria-label="Ask Aida by voice" title="Tap to ask by voice">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Live Listening Indicator -->
+        <div id="askListeningBar" class="listening-banner" role="status" aria-live="polite" hidden>
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <div class="listening-text">
+            <strong id="askListeningStatus">Listening…</strong>
+            <span id="askLiveTranscript" class="live-transcript">Say an item or ask “Is it good?”</span>
+          </div>
+          <button type="button" id="stopAskMicBtn" class="btn-small-ghost">Stop</button>
+        </div>
+
+        <!-- Offline / Speech Unavailable Hint -->
+        <div id="statusHintBar" class="status-hint" role="status" hidden></div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Ask Aida Answer Card -->
+      <section id="askResultCard" class="ask-result-card" aria-live="polite" hidden>
+        <div class="ask-result-header">
+          <span class="ask-result-label" id="askHeardLabel">Aida heard:</span>
+          <div class="ask-result-actions">
+            <button type="button" id="replayAskBtn" class="btn-small-ghost" title="Speak answer again">🔊 Replay</button>
+            <button type="button" id="dismissAskBtn" class="btn-small-ghost" aria-label="Dismiss answer">✕</button>
+          </div>
+        </div>
+        <p id="askAnswerText" class="ask-answer-text"></p>
+      </section>
+
+      <!-- Filters: Verdict & Category -->
+      <section class="filters-section" aria-label="Filter records">
+        <div class="filter-row" id="verdictFilters" role="group" aria-label="Filter by verdict">
+          <button type="button" class="chip active" data-verdict="all">All</button>
+          <button type="button" class="chip chip-good" data-verdict="good">Good 👍</button>
+          <button type="button" class="chip chip-okay" data-verdict="okay">Okay 😐</button>
+          <button type="button" class="chip chip-avoid" data-verdict="avoid">Avoid 👎</button>
+        </div>
+        <div class="filter-row" id="categoryFilters" role="group" aria-label="Filter by category">
+          <button type="button" class="chip active" data-category="all">All Categories</button>
+          <button type="button" class="chip" data-category="Dim Sum">Dim Sum</button>
+          <button type="button" class="chip" data-category="Supermarket">Supermarket</button>
+          <button type="button" class="chip" data-category="Restaurant">Restaurant</button>
+          <button type="button" class="chip" data-category="Snacks">Snacks</button>
+          <button type="button" class="chip" data-category="Other">Other</button>
+        </div>
+      </section>
+
+      <!-- Records Grid -->
+      <section class="records-section" aria-label="Saved records">
+        <div id="recordsGrid" class="records-grid"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-emoji" aria-hidden="true">🥟</div>
+          <h2 id="emptyStateTitle">No items saved yet</h2>
+          <p id="emptyStateBody">Tap the <strong>+</strong> button to snap a photo of dim sum, snacks, or supermarket finds and save your rating.</p>
+          <button type="button" id="emptyResetBtn" class="btn-secondary" hidden>Clear Filters</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Quick Add Button -->
+    <button type="button" id="fabAddBtn" class="fab" aria-label="Add new item" title="Add new item">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- =========================================================
+       MODAL 1: Add / Edit Entry Dialog
+       ========================================================= -->
+  <dialog id="entryDialog" class="modal-sheet" closedby="closerequest" aria-labelledby="entryDialogTitle">
+    <div class="modal-header">
+      <h1 id="entryDialogTitle">Quick Add</h1>
+      <button type="button" id="closeEntryDialogBtn" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <form id="entryForm" class="modal-body" novalidate>
+      <!-- Photo Capture & Preview -->
+      <div class="field-group">
+        <span class="field-label">Photo</span>
+        <div class="photo-picker">
+          <div id="photoPreviewWrap" class="photo-preview-wrap" hidden>
+            <img id="photoPreviewImg" class="photo-preview-img" alt="Item preview">
+            <button type="button" id="removePhotoBtn" class="remove-photo-btn" aria-label="Remove photo">✕ Remove</button>
+          </div>
+
+          <div class="photo-actions">
+            <label class="photo-action-btn photo-camera-btn">
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Take Photo</span>
+            </label>
+
+            <label class="photo-action-btn">
+              <input type="file" id="galleryInput" accept="image/*" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Gallery</span>
+            </label>
+          </div>
+          <p id="photoStatusText" class="field-hint" hidden></p>
+        </div>
+      </div>
+
+      <!-- Item Name -->
+      <div class="field-group">
+        <label for="itemNameInput" class="field-label">Item Name <span class="required-mark">*</span></label>
+        <input type="text" id="itemNameInput" class="text-input" placeholder="e.g. Har Gow, Lee Kum Kee Chili Oil" required autofocus>
+      </div>
+
+      <!-- Store / Place -->
+      <div class="field-group">
+        <label for="storeInput" class="field-label">Store / Place</label>
+        <input type="text" id="storeInput" class="text-input" placeholder="e.g. Kirin, T&amp;T Supermarket">
+      </div>
+
+      <!-- Category Chips -->
+      <div class="field-group">
+        <span class="field-label">Category</span>
+        <div class="chip-selector" id="entryCategoryGroup" role="radiogroup" aria-label="Category">
+          <button type="button" class="chip active" data-value="Dim Sum" role="radio" aria-checked="true">Dim Sum</button>
+          <button type="button" class="chip" data-value="Supermarket" role="radio" aria-checked="false">Supermarket</button>
+          <button type="button" class="chip" data-value="Restaurant" role="radio" aria-checked="false">Restaurant</button>
+          <button type="button" class="chip" data-value="Snacks" role="radio" aria-checked="false">Snacks</button>
+          <button type="button" class="chip" data-value="Other" role="radio" aria-checked="false">Other</button>
+        </div>
+      </div>
+
+      <!-- Verdict 3-Button Toggle -->
+      <div class="field-group">
+        <span class="field-label">Verdict</span>
+        <div class="verdict-selector" id="entryVerdictGroup" role="radiogroup" aria-label="Verdict">
+          <button type="button" class="verdict-btn verdict-good active" data-value="good" role="radio" aria-checked="true">
+            <span class="verdict-emoji" aria-hidden="true">👍</span>
+            <span>Good</span>
+          </button>
+          <button type="button" class="verdict-btn verdict-okay" data-value="okay" role="radio" aria-checked="false">
+            <span class="verdict-emoji" aria-hidden="true">😐</span>
+            <span>Okay</span>
+          </button>
+          <button type="button" class="verdict-btn verdict-avoid" data-value="avoid" role="radio" aria-checked="false">
+            <span class="verdict-emoji" aria-hidden="true">👎</span>
+            <span>Avoid</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Notes with Voice Dictation -->
+      <div class="field-group">
+        <div class="notes-label-row">
+          <label for="notesInput" class="field-label">Notes</label>
+          <div class="notes-voice-controls">
+            <div class="lang-toggle lang-toggle-sm" role="group" aria-label="Dictation language">
+              <button type="button" class="lang-btn" data-lang="zh-HK" aria-pressed="false">粵</button>
+              <button type="button" class="lang-btn" data-lang="en-US" aria-pressed="true">EN</button>
+            </div>
+            <button type="button" id="notesMicBtn" class="notes-mic-btn" aria-label="Dictate notes by voice">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+              </svg>
+              <span id="notesMicLabel">Dictate</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="notesListeningHint" class="notes-listening-hint" role="status" aria-live="polite" hidden>
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="notesLiveTranscript">Listening…</span>
+        </div>
+
+        <textarea id="notesInput" class="textarea-input" rows="3" placeholder="Thin skin, fresh shrimp, worth buying again…"></textarea>
+        <p id="notesOfflineHint" class="field-hint" hidden>Voice dictation needs internet; typing or your keyboard mic works offline.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancelEntryBtn" class="btn-secondary">Cancel</button>
+        <button type="submit" id="saveEntryBtn" class="btn-primary">Save Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 2: Item Detail Dialog
+       ========================================================= -->
+  <dialog id="detailDialog" class="modal-sheet" closedby="any" aria-labelledby="detailTitle">
+    <div class="modal-header">
+      <h1 id="detailTitle" class="detail-heading">Item Details</h1>
+      <button type="button" id="closeDetailBtn" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body detail-body">
+      <div id="detailPhotoWrap" class="detail-photo-wrap" hidden>
+        <img id="detailPhotoImg" class="detail-photo-img" alt="">
+      </div>
+
+      <div class="detail-meta-row">
+        <span id="detailVerdictBadge" class="verdict-badge"></span>
+        <span id="detailCategoryTag" class="category-tag"></span>
+      </div>
+
+      <div class="detail-info">
+        <p id="detailStore" class="detail-store" hidden></p>
+        <p id="detailDate" class="detail-date"></p>
+      </div>
+
+      <div class="detail-notes-box">
+        <div class="detail-notes-header">
+          <span class="field-label">Notes</span>
+          <button type="button" id="detailSpeakBtn" class="btn-small-ghost">🔊 Read Aloud</button>
+        </div>
+        <p id="detailNotes" class="detail-notes-text"></p>
+      </div>
+
+      <div class="modal-footer detail-footer">
+        <button type="button" id="detailDeleteBtn" class="btn-danger-outline">Delete</button>
+        <button type="button" id="detailEditBtn" class="btn-primary">Edit Item</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 3: Delete Confirmation Dialog
+       ========================================================= -->
+  <dialog id="deleteDialog" class="modal-alert" closedby="any" aria-labelledby="deleteDialogTitle">
+    <h1 id="deleteDialogTitle">Delete this item?</h1>
+    <p id="deleteDialogDesc" class="modal-alert-desc">This will permanently remove the record and its photo from this device.</p>
+    <form method="dialog" class="modal-alert-actions">
+      <button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="delete" class="btn-danger">Delete</button>
+    </form>
+  </dialog>
+
+  <!-- =========================================================
+       MODAL 4: Settings & Backup Dialog
+       ========================================================= -->
+  <dialog id="settingsDialog" class="modal-sheet" closedby="any" aria-labelledby="settingsTitle">
+    <div class="modal-header">
+      <h1 id="settingsTitle">Settings &amp; Backup</h1>
+      <button type="button" id="closeSettingsBtn" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body settings-body">
+      <!-- Appearance (3-state theme control per modern web guidance) -->
+      <section class="settings-section">
+        <h2 class="settings-heading">Appearance</h2>
+        <div class="segmented-control" id="themeControl" role="radiogroup" aria-label="Theme">
+          <button type="button" class="seg-btn" data-theme="system" role="radio" aria-checked="true" id="themeSystemBtn">System</button>
+          <button type="button" class="seg-btn" data-theme="light" role="radio" aria-checked="false">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark" role="radio" aria-checked="false">Dark</button>
+        </div>
+      </section>
+
+      <!-- Voice Settings -->
+      <section class="settings-section">
+        <h2 class="settings-heading">Voice (Cantonese &amp; English)</h2>
+        <div class="segmented-control" id="settingsLangControl" role="radiogroup" aria-label="Voice language">
+          <button type="button" class="seg-btn" data-lang="zh-HK" role="radio" aria-checked="false">廣東話 (zh-HK)</button>
+          <button type="button" class="seg-btn" data-lang="en-US" role="radio" aria-checked="true">English (en-US)</button>
+        </div>
+        <label class="toggle-row">
+          <span>Speak answers aloud (TTS)</span>
+          <input type="checkbox" id="settingsTtsCheck" checked>
+        </label>
+      </section>
+
+      <!-- Backup & Restore -->
+      <section class="settings-section">
+        <h2 class="settings-heading">Backup &amp; Restore</h2>
+        <p class="settings-desc">All records and photos are stored privately on this device in IndexedDB. Export a JSON backup anytime.</p>
+        <div class="storage-pill" id="storageStats">0 items · 0 KB</div>
+
+        <div class="backup-actions">
+          <button type="button" id="exportBackupBtn" class="btn-primary">Export Backup (JSON)</button>
+
+          <div class="import-mode-row">
+            <span class="field-label-sm">Import mode:</span>
+            <label class="radio-inline">
+              <input type="radio" name="importMode" value="merge" checked> Merge
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="importMode" value="replace"> Replace all
+            </label>
+          </div>
+
+          <label class="btn-secondary file-btn-label">
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+            <span>Import Backup (JSON)</span>
+          </label>
+        </div>
+      </section>
+
+      <p class="settings-footer-note">Aida PWA · Offline-first · On-device storage</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
