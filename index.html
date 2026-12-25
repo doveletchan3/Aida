@@ -232,6 +232,12 @@
         <input type="text" id="storeInput" class="text-input" placeholder="e.g. Kirin, T&amp;T Supermarket">
       </div>
 
+      <!-- Date -->
+      <div class="field-group">
+        <label for="itemDateInput" class="field-label">Date</label>
+        <input type="date" id="itemDateInput" class="text-input">
+      </div>
+
       <!-- Category Chips -->
       <div class="field-group">
         <span class="field-label">Category</span>
@@ -331,7 +337,13 @@
       <div class="detail-notes-box">
         <div class="detail-notes-header">
           <span class="field-label">Notes</span>
-          <button type="button" id="detailSpeakBtn" class="btn-small-ghost">🔊 Read Aloud</button>
+          <div class="notes-voice-controls">
+            <div class="lang-toggle lang-toggle-sm" role="group" aria-label="Read aloud language">
+              <button type="button" class="lang-btn" data-lang="zh-HK" aria-pressed="false">粵</button>
+              <button type="button" class="lang-btn" data-lang="en-US" aria-pressed="true">EN</button>
+            </div>
+            <button type="button" id="detailSpeakBtn" class="btn-small-ghost">🔊 Read Aloud</button>
+          </div>
         </div>
         <p id="detailNotes" class="detail-notes-text"></p>
       </div>

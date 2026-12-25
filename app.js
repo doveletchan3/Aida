@@ -103,6 +103,7 @@ const els = {
   photoStatusText: document.getElementById('photoStatusText'),
   itemNameInput: document.getElementById('itemNameInput'),
   storeInput: document.getElementById('storeInput'),
+  itemDateInput: document.getElementById('itemDateInput'),
   entryCategoryGroup: document.getElementById('entryCategoryGroup'),
   entryVerdictGroup: document.getElementById('entryVerdictGroup'),
   notesInput: document.getElementById('notesInput'),
@@ -170,6 +171,27 @@ function showToast(message) {
   toastTimer = setTimeout(() => {
     els.toast.hidden = true;
   }, 2800);
+}
+
+function toDateInputValue(timestamp) {
+  const d = timestamp ? new Date(timestamp) : new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function dateInputToTimestamp(dateStr, fallbackTimestamp) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return fallbackTimestamp || Date.now();
+  }
+  // If editing and the YYYY-MM-DD didn't change, preserve the original timestamp
+  if (fallbackTimestamp && toDateInputValue(fallbackTimestamp) === dateStr) {
+    return fallbackTimestamp;
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  // Use local noon so timezone offsets never shift the calendar date
+  return new Date(y, m - 1, d, 12, 0, 0, 0).getTime();
 }
 
 function formatDate(timestamp) {
@@ -521,7 +543,11 @@ function runAskQuery(rawQuery, { speakAnswer = true } = {}) {
   els.askResultCard.hidden = false;
 
   if (speakAnswer && !state.ttsMuted) {
-    speak(answer, { lang: state.lang, muted: state.ttsMuted });
+    speak(answer, {
+      lang: state.lang,
+      muted: state.ttsMuted,
+      onUnavailable: (msg) => showToast(msg)
+    });
   }
 }
 
@@ -597,6 +623,7 @@ function openEntryModal(entry = null) {
 
   els.itemNameInput.value = entry ? entry.name : '';
   els.storeInput.value = entry ? entry.store : '';
+  els.itemDateInput.value = toDateInputValue(entry ? entry.createdAt : Date.now());
   els.notesInput.value = entry ? entry.notes : '';
   els.cameraInput.value = '';
   els.galleryInput.value = '';
@@ -713,6 +740,7 @@ async function handleEntrySubmit(event) {
   }
 
   const existing = state.editingId ? state.entries.find((e) => e.id === state.editingId) : null;
+  const createdAt = dateInputToTimestamp(els.itemDateInput.value, existing?.createdAt);
 
   try {
     await saveEntry({
@@ -723,7 +751,7 @@ async function handleEntrySubmit(event) {
       verdict: state.formVerdict,
       notes: els.notesInput.value.trim(),
       photo: state.formPhoto,
-      createdAt: existing?.createdAt
+      createdAt
     });
 
     stopListening();
@@ -940,7 +968,11 @@ function wireEvents() {
 
   els.replayAskBtn.addEventListener('click', () => {
     if (state.lastAskSpeech) {
-      speak(state.lastAskSpeech, { lang: state.lang, muted: false });
+      speak(state.lastAskSpeech, {
+        lang: state.lang,
+        muted: false,
+        onUnavailable: (msg) => showToast(msg)
+      });
     }
   });
 
@@ -1019,7 +1051,11 @@ function wireEvents() {
     const entry = state.entries.find((e) => e.id === state.currentDetailId);
     if (!entry) return;
     const text = formatAskResponse([entry], entry.name, state.lang);
-    speak(text, { lang: state.lang, muted: false });
+    speak(text, {
+      lang: state.lang,
+      muted: false,
+      onUnavailable: (msg) => showToast(msg)
+    });
   });
 
   els.detailEditBtn.addEventListener('click', () => {

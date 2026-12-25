@@ -52,7 +52,11 @@ export async function getAllEntries() {
 
     req.onsuccess = () => {
       const items = Array.isArray(req.result) ? req.result : [];
-      items.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+      items.sort((a, b) => {
+        const byDate = (b.createdAt || 0) - (a.createdAt || 0);
+        if (byDate !== 0) return byDate;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
       resolve(items);
     };
     req.onerror = () => reject(req.error);

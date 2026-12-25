@@ -2,7 +2,7 @@
  * Aida Service Worker — Full offline app-shell caching for GitHub Pages & Android PWA.
  */
 
-const CACHE_NAME = 'aida-shell-v1';
+const CACHE_NAME = 'aida-shell-v2';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
